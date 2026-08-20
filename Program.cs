@@ -1,9 +1,9 @@
+using bookstore_inventory_api.Repositories;
+using bookstore_inventory_api.Repositories.Interfaces;
 using Npgsql;
 using System.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 
 builder.Services.AddControllers();
 
@@ -13,6 +13,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IDbConnection>(sp =>
     new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+
+// Inyectar el repositorio
+builder.Services.AddScoped<IBookRepository, BookRepository>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
