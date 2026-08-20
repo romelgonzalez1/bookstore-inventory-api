@@ -1,0 +1,6 @@
+@bookstore_inventory_api_HostAddress = http://localhost:5057
+
+GET {{bookstore_inventory_api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
