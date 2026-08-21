@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  bookstore-api:
+    image: bookstore-inventory-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080" # Mapea el puerto del contenedor al puerto local 8080
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=ep-crimson-mud-ayzpoqo4.c-5.us-east-2.aws.neon.tech;Database=neondb;Username=neondb_owner;Password=npg_cfLC1dFw2MHr;SSL Mode=Require;Trust Server Certificate=true

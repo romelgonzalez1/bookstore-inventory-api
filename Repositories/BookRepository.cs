@@ -204,5 +204,26 @@ namespace bookstore_inventory_api.Repositories
             }
 
         }
+
+        public async Task<Result<bool>> UpdateSellingPriceAsync(int id, decimal sellingPrice)
+        {
+            try
+            {
+                var sql = "UPDATE book SET selling_price_local = @Price, updated_at = CURRENT_TIMESTAMP WHERE id = @Id;";
+                var rowsAffected = await _dbConnection.ExecuteAsync(sql, new { Id = id, Price = sellingPrice });
+
+                if(rowsAffected > 0)
+                {
+                    return Result<bool>.Success(true);
+                }
+
+                return Result<bool>.Fail(new Exception("Book not found."), 404, "Book not found.");
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Fail(ex, 500, "An unexpected error occurred while updating the selling price.");
+            }
+
+        }
     }
 }

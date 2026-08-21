@@ -13,5 +13,6 @@ namespace bookstore_inventory_api.Repositories.Interfaces
         Task<Result<int>> CreateAsync(Book book);
         Task<Result<bool>> UpdateBook(Book book);
         Task<Result<bool>> DeleteBook(int id);
+        Task<Result<bool>> UpdateSellingPriceAsync(int id, decimal sellingPrice);
     }
 }

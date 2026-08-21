@@ -129,6 +129,19 @@ namespace bookstore_inventory_api.Controllers
             return Ok(result.Value);
         }
 
+        [HttpGet("{id}/calculate-price")]
+        public async Task<IActionResult> CalculatePrice(int id)
+        {
+            var result = await _bookService.CalculatePrice(id);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
+        }
+
     }
 }
         

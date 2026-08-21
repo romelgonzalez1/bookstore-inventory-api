@@ -1,4 +1,5 @@
-﻿using bookstore_inventory_api.Helpers;
+﻿using bookstore_inventory_api.Gateways.Interfaces;
+using bookstore_inventory_api.Helpers;
 using bookstore_inventory_api.Models;
 using bookstore_inventory_api.Repositories.Interfaces;
 using bookstore_inventory_api.Services.Interfaces;
@@ -10,10 +11,12 @@ namespace bookstore_inventory_api.Services
     {
 
         private IBookRepository _bookRepository;
+        private IExchangeRateClient _exchangeRateClient;
 
-        public BookService(IBookRepository bookRepository)
+        public BookService(IBookRepository bookRepository, IExchangeRateClient exchangeRateClient)
         {
             _bookRepository = bookRepository;
+            _exchangeRateClient = exchangeRateClient;
         }
 
         public async Task<Result<IEnumerable<Book>>> GetBooks(int? page = null, int? pageSize = null)
@@ -124,6 +127,66 @@ namespace bookstore_inventory_api.Services
             }
             var result = await _bookRepository.DeleteBook(id);
             return result;
+        }
+
+        public async Task<Result<PriceCalculationResult>> CalculatePrice(int id)
+        {
+            try
+            {
+                if(id <= 0)
+                {
+                    return Result<PriceCalculationResult>.Fail(400, "Invalid book ID.");
+                }
+
+                // Validate the book existence
+                var book = await _bookRepository.GetBookById(id);
+                if (!book.IsSuccess)
+                {
+                    return Result<PriceCalculationResult>.Fail(404, "Book not found.");
+                }
+
+                // Get the currency code based on the supplier country, defaulting to USD if not specified
+                var currency = CurrencyHelper.GetCurrencyCode(book.Value.SupplierCountry ?? "US");
+
+                // Get the exchange rate for the currency
+                var rate = await _exchangeRateClient.GetExchangeRate(currency);
+
+                var costUsd = book.Value.CostUsd;
+                if(costUsd != null && costUsd < 0)
+                {
+                    return Result<PriceCalculationResult>.Fail(400, "Cost in USD cannot be negative.");
+                }
+                var costLocal = Math.Round(costUsd.Value * rate, 2);
+
+                const int marginPercentage = 40;
+
+                // Calculate the selling price in local currency
+                var sellingPriceLocal = Math.Round(costLocal * (1 + marginPercentage / 100m), 2);
+
+                // Update the selling price in the database
+                var bookUpdateResult = await _bookRepository.UpdateSellingPriceAsync(id, sellingPriceLocal);
+                if (!bookUpdateResult.IsSuccess)
+                {
+                    return Result<PriceCalculationResult>.Fail(bookUpdateResult.Error, bookUpdateResult.StatusCode.Value, bookUpdateResult.Message);
+                }
+
+                var result = new PriceCalculationResult(
+                    BookId: id,
+                    CostUsd: costUsd.Value,
+                    ExchangeRate: rate,
+                    CostLocal: costLocal,
+                    MarginPercentage: marginPercentage,
+                    SellingPriceLocal: sellingPriceLocal,
+                    Currency: currency,
+                    CalculationTimestamp: DateTime.UtcNow
+                );
+
+                return Result<PriceCalculationResult>.Success(result, 200);
+            }
+            catch (Exception ex)
+            {
+                return Result<PriceCalculationResult>.Fail(ex, 500, "An error occurred while calculating the price.");
+            }
         }
     }
 }

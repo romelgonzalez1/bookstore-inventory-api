@@ -1,3 +1,5 @@
+using bookstore_inventory_api.Gateways;
+using bookstore_inventory_api.Gateways.Interfaces;
 using bookstore_inventory_api.Repositories;
 using bookstore_inventory_api.Repositories.Interfaces;
 using bookstore_inventory_api.Services;
@@ -20,6 +22,7 @@ Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 // Inyectar el repositorio
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddHttpClient<IExchangeRateClient, ExchangeRateClient>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

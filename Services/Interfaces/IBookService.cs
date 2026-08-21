@@ -12,5 +12,6 @@ namespace bookstore_inventory_api.Services.Interfaces
         Task<Result<int>> CreateBook(Book book);
         Task<Result<bool>> UpdateBook(Book book);
         Task<Result<bool>> DeleteBook(int id);
+        Task<Result<PriceCalculationResult>> CalculatePrice(int id);
     }
 }
