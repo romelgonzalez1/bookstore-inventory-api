@@ -2,6 +2,8 @@
 using bookstore_inventory_api.Repositories;
 using bookstore_inventory_api.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using bookstore_inventory_api.Helpers;
+using bookstore_inventory_api.Services.Interfaces;
 
 namespace bookstore_inventory_api.Controllers
 {
@@ -10,34 +12,121 @@ namespace bookstore_inventory_api.Controllers
     public class BooksController : ControllerBase
     {
 
-        private readonly IBookRepository _bookRepository;
+        private readonly IBookService _bookService;
 
-        public BooksController(IBookRepository bookRepository)
+        public BooksController(IBookService bookService)
         {
-            _bookRepository = bookRepository;
+            _bookService = bookService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
         {
-            var books = await _bookRepository.GetAllAsync();
-            return Ok(books);
+            var result = await _bookService.GetBooks(page, pageSize);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var result = await _bookService.GetBookById(id);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> GetByCategory([FromQuery] string category)
+        {
+            var result = await _bookService.GetBooksByCategory(category);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("low-stock")]
+        public async Task<IActionResult> GetLowStockBooks([FromQuery] int threshold)
+        {
+            var result = await _bookService.GetLowStockBooks(threshold);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Book book)
         {
-            try
-            {
-                var newId = await _bookRepository.CreateAsync(book);
-                book.Id = newId;
+            var vaidationResult = book.Validate();
 
-                return CreatedAtAction(nameof(GetAll), new { id = newId }, book);
-            }
-            catch (Exception ex)
+            if (!vaidationResult.IsSuccess)
             {
-                return BadRequest(new { message = ex.Message });
+                return StatusCode(vaidationResult.StatusCode ?? 400, new { message = vaidationResult.Message });
             }
+
+            var result = await _bookService.CreateBook(book);
+
+            if (result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 200, new { value = result.Value });
+
+            }
+
+            return StatusCode(result.StatusCode ?? 500, new { message = result.Message });
+
+
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] Book book)
+        {
+            var validationResult = book.ValidateUpdate();
+
+            if (!validationResult.IsSuccess)
+            {
+                return StatusCode(validationResult.StatusCode ?? 400, new { message = validationResult.Message });
+            }
+
+            book.Id = id;
+
+            var result = await _bookService.UpdateBook(book);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _bookService.DeleteBook(id);
+
+            if (!result.IsSuccess)
+            {
+                return StatusCode(result.StatusCode ?? 400, new { message = result.Message });
+            }
+
+            return Ok(result.Value);
         }
 
     }
