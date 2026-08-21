@@ -12,7 +12,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/books?page=1&pageSize=5",
+          "raw": "{{base_url}}/books",
           "host": [
             "{{base_url}}"
           ],
@@ -23,12 +23,12 @@
             {
               "key": "page",
               "value": "1",
-              "type": "text"
+              "disabled": true
             },
             {
               "key": "pageSize",
               "value": "5",
-              "type": "text"
+              "disabled": true
             }
           ]
         }
@@ -39,7 +39,18 @@
       "name": "Calculate Suggested Price",
       "request": {
         "method": "GET",
-        "header": []
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/books/19/calculate-price",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "books",
+            "19",
+            "calculate-price"
+          ]
+        }
       },
       "response": []
     },
@@ -77,9 +88,32 @@
     },
     {
       "name": "Find book by Id",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
       "request": {
         "method": "GET",
-        "header": []
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Cien años de soledad\",\r\n  \"author\": \"Gabriel García Márquez\",\r\n  \"isbn\": \"9780307474728\",\r\n  \"costUsd\": 18.50,\r\n  \"stockQuantity\": 30,\r\n  \"category\": \"Realismo Mágico\",\r\n  \"supplierCountry\": \"CO\"\r\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/books/19",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "books",
+            "19"
+          ]
+        }
       },
       "response": []
     },
@@ -90,7 +124,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "",
+          "raw": "{\r\n  \"title\": \"Cien años de soledad\",\r\n  \"author\": \"Gabriel García Márquez\",\r\n  \"costUsd\": 17.50,\r\n  \"stockQuantity\": 30,\r\n  \"category\": \"Realismo Mágico\",\r\n  \"supplierCountry\": \"CO\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -98,13 +132,13 @@
           }
         },
         "url": {
-          "raw": "{{base_url}}/books/1",
+          "raw": "{{base_url}}/books/19",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "books",
-            "1"
+            "19"
           ]
         }
       },
@@ -156,7 +190,24 @@
       "name": "Find low in stock",
       "request": {
         "method": "GET",
-        "header": []
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/books/low-stock?threshold=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "books",
+            "low-stock"
+          ],
+          "query": [
+            {
+              "key": "threshold",
+              "value": "10",
+              "type": "text"
+            }
+          ]
+        }
       },
       "response": []
     }
